@@ -14,7 +14,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY load_real_data.py main.py ./
 
 # Артефакты обучения (создаются train_real.py)
-COPY model_rate.joblib model_delay.joblib ./
+COPY model_rate.joblib model_delay.joblib model_risk.joblib ./
 
 # Не работаем от root
 RUN useradd --create-home --uid 1000 appuser

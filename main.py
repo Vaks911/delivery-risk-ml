@@ -1,7 +1,7 @@
 """
-FastAPI-сервис на двух моделях:
+FastAPI-сервис на трёх моделях:
   POST /predict/rate  — прогноз ставки рейса (₽)
-  POST /predict/delay — прогноз задержки (ч) + риск-уровень
+  POST /predict/delay — прогноз задержки (ч) + вероятность и уровень риска
   POST /predict       — оба прогноза разом
 """
 from contextlib import asynccontextmanager
@@ -13,17 +13,20 @@ import pandas as pd
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
-from load_real_data import add_features, make_features
+from load_real_data import (
+    RISK_HIGH_PROBA,
+    RISK_MEDIUM_PROBA,
+    add_features,
+    make_features,
+)
 
 RATE_MODEL_PATH = "model_rate.joblib"
 DELAY_MODEL_PATH = "model_delay.joblib"
-
-# Пороги риска: у негабарита сутки простоя — норма, поэтому планка выше старой
-HIGH_THRESHOLD_HOURS = 12.0
-MEDIUM_THRESHOLD_HOURS = 3.0
+RISK_MODEL_PATH = "model_risk.joblib"
 
 model_rate = None
 model_delay = None
+model_risk = None
 
 
 class Booking(BaseModel):
@@ -42,13 +45,14 @@ class Booking(BaseModel):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global model_rate, model_delay
+    global model_rate, model_delay, model_risk
     model_rate = joblib.load(RATE_MODEL_PATH)
     model_delay = joblib.load(DELAY_MODEL_PATH)
+    model_risk = joblib.load(RISK_MODEL_PATH)
     yield
 
 
-app = FastAPI(title="Oversize Logistics API", version="2.0", lifespan=lifespan)
+app = FastAPI(title="Oversize Logistics API", version="3.0", lifespan=lifespan)
 
 
 def booking_features(b: Booking) -> pd.DataFrame:
@@ -71,19 +75,35 @@ def booking_features(b: Booking) -> pd.DataFrame:
     return make_features(add_features(raw))[0]
 
 
-def risk_level(hours: float) -> str:
-    if hours > HIGH_THRESHOLD_HOURS:
+def risk_level(probability: float) -> str:
+    """Уровень риска выставляется по вероятности классификатора, а не по
+    прогнозу часов: регрессор предсказывает условное среднее и «сжимает»
+    прогноз к середине диапазона, из-за чего почти всё попадало в MEDIUM."""
+    if probability > RISK_HIGH_PROBA:
         return "HIGH"
-    if hours > MEDIUM_THRESHOLD_HOURS:
+    if probability > RISK_MEDIUM_PROBA:
         return "MEDIUM"
     return "LOW"
+
+
+def predict_delay_payload(b: Booking) -> dict:
+    """Часы от регрессора + вероятность риска от классификатора."""
+    X = booking_features(b)
+    hours = float(model_delay.predict(X)[0])
+    probability = float(model_risk.predict_proba(X)[0, 1])
+    return {
+        "predicted_delay_hours": round(hours, 1),
+        "risk_probability": round(probability, 3),
+        "risk_level": risk_level(probability),
+    }
 
 
 @app.get("/health")
 def health():
     return {"status": "ok",
             "rate_loaded": model_rate is not None,
-            "delay_loaded": model_delay is not None}
+            "delay_loaded": model_delay is not None,
+            "risk_loaded": model_risk is not None}
 
 
 @app.post("/predict/rate")
@@ -94,15 +114,12 @@ def predict_rate(b: Booking):
 
 @app.post("/predict/delay")
 def predict_delay(b: Booking):
-    hours = float(model_delay.predict(booking_features(b))[0])
-    return {"predicted_delay_hours": round(hours, 1), "risk_level": risk_level(hours)}
+    return predict_delay_payload(b)
 
 
 @app.post("/predict")
 def predict_both(b: Booking):
     X = booking_features(b)
     rate = float(model_rate.predict(X)[0])
-    hours = float(model_delay.predict(X)[0])
-    return {"predicted_rate_rub": round(rate, -2),
-            "predicted_delay_hours": round(hours, 1),
-            "risk_level": risk_level(hours)}
+    payload = predict_delay_payload(b)
+    return {"predicted_rate_rub": round(rate, -2), **payload}
