@@ -87,9 +87,15 @@ def risk_level(probability: float) -> str:
 
 
 def predict_delay_payload(b: Booking) -> dict:
-    """Часы от регрессора + вероятность риска от классификатора."""
+    """Часы от регрессора + вероятность риска от классификатора.
+
+    Прогноз часов зажимается снизу нулём: регрессия не ограничена по знаку и
+    на части заказов выдаёт отрицательную задержку, что физически бессмысленно
+    (потерять меньше нуля времени нельзя). Без зажима в API уходило бы
+    "predicted_delay_hours": -0.4.
+    """
     X = booking_features(b)
-    hours = float(model_delay.predict(X)[0])
+    hours = max(0.0, float(model_delay.predict(X)[0]))
     probability = float(model_risk.predict_proba(X)[0, 1])
     return {
         "predicted_delay_hours": round(hours, 1),

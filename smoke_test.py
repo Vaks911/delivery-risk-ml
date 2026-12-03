@@ -4,6 +4,10 @@
 контракт ответа: наличие полей, типы, допустимые значения. Это дешёвая
 защита от «модель загрузилась, но фичи разъехались».
 
+Отдельно проверяется регрессионный кейс NEGATIVE_PREDICTION_BOOKING:
+на нём регрессия задержки выдавала отрицательное значение (−0.42 ч).
+Прогноз обязан быть зажат в ноль, иначе в API уходит бессмысленный ответ.
+
 Запуск:  python smoke_test.py
 """
 
@@ -36,6 +40,21 @@ BOOKING = {
     "is_oversize": 1,
     "weather": "Дождь",
     "date": "2026-06-15",
+}
+
+# Короткое плечо без негабарита: регрессия давала здесь −0.42 ч
+NEGATIVE_PREDICTION_BOOKING = {
+    "origin": "Воронеж",
+    "destination": "Старый Оскол",
+    "distance_km": 120.0,
+    "cargo_type": "спецтехника",
+    "length_m": 9.01,
+    "width_m": 2.48,
+    "height_m": 2.89,
+    "cargo_weight_tons": 30.0,
+    "is_oversize": 0,
+    "weather": "Ясно",
+    "date": "2025-07-16",
 }
 
 
@@ -74,8 +93,11 @@ def check_delay(body):
     hours = body.get("predicted_delay_hours")
     probability = body.get("risk_probability")
     level = body.get("risk_level")
-    if not isinstance(hours, (int, float)) or hours < 0:
-        errors.append(f"predicted_delay_hours невалидно: {hours!r}")
+    if not isinstance(hours, (int, float)):
+        errors.append(f"predicted_delay_hours не число: {hours!r}")
+    elif hours < 0:
+        # Задержка не может быть отрицательной: регрессия зажимается в ноль
+        errors.append(f"predicted_delay_hours отрицательный: {hours!r}")
     if not isinstance(probability, (int, float)) or not 0.0 <= probability <= 1.0:
         errors.append(f"risk_probability вне [0, 1]: {probability!r}")
     if level not in RISK_LEVELS:
@@ -105,6 +127,9 @@ def main() -> int:
         ("POST /predict/rate", lambda: request("/predict/rate", BOOKING), check_rate),
         ("POST /predict/delay", lambda: request("/predict/delay", BOOKING), check_delay),
         ("POST /predict", lambda: request("/predict", BOOKING), check_both),
+        ("POST /predict/delay (неотрицательный прогноз)",
+         lambda: request("/predict/delay", NEGATIVE_PREDICTION_BOOKING),
+         check_delay),
     ]
 
     failures = []

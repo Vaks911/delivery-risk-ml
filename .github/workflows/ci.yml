@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      # Только рантайм-зависимости: catboost нужен легаси-ветке, сервису нет
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Обучение с нуля на чистой машине: проверяет, что пайплайн
+      # воспроизводим и не зависит от локальных артефактов
+      - name: Train models from scratch
+        run: python train_real.py
+
+      # Проверка контракта API, включая регрессионный кейс
+      # с отрицательным прогнозом задержки
+      - name: Smoke test API
+        run: python smoke_test.py
