@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T16:47:58+00:00",
+  "generated_at": "2026-12-03T17:24:03+00:00",
   "dataset_rows": 5015,
   "n_features": 20,
   "post_fact_features": false,
@@ -80,57 +80,57 @@
     },
     "delay_hours": {
       "artifact": "model_delay.joblib",
-      "mae_test": 7.31,
-      "r2_test": 0.103,
-      "mae_baseline_median": 8.44,
-      "mae_improvement_pct": 13.4,
+      "mae_test": 7.13,
+      "r2_test": 0.097,
+      "mae_baseline_median": 8.19,
+      "mae_improvement_pct": 12.9,
       "n_train": 4012,
       "n_test": 1003,
       "target_stats": {
         "median": 6.0,
-        "mean": 9.3,
+        "mean": 9.5,
         "p90": 22.5
       },
       "top_features": [
         {
           "name": "width_m",
-          "importance": 0.2267
-        },
-        {
-          "name": "cargo_weight_tons",
-          "importance": 0.1405
-        },
-        {
-          "name": "length_m",
-          "importance": 0.1346
+          "importance": 0.186
         },
         {
           "name": "width_excess_m",
-          "importance": 0.1309
+          "importance": 0.1813
+        },
+        {
+          "name": "cargo_weight_tons",
+          "importance": 0.1425
+        },
+        {
+          "name": "length_m",
+          "importance": 0.1295
         },
         {
           "name": "month",
-          "importance": 0.0463
-        },
-        {
-          "name": "is_oversize",
-          "importance": 0.0437
-        },
-        {
-          "name": "height_m",
-          "importance": 0.0427
+          "importance": 0.0462
         },
         {
           "name": "height_excess_m",
-          "importance": 0.0423
+          "importance": 0.0438
+        },
+        {
+          "name": "height_m",
+          "importance": 0.0417
         },
         {
           "name": "distance_km",
-          "importance": 0.0402
+          "importance": 0.0395
+        },
+        {
+          "name": "is_oversize",
+          "importance": 0.0325
         },
         {
           "name": "length_excess_m",
-          "importance": 0.0239
+          "importance": 0.0261
         }
       ]
     }
