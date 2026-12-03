@@ -1,0 +1,132 @@
+{
+  "generated_at": "2026-12-03T15:20:25+00:00",
+  "dataset_rows": 5015,
+  "n_features": 20,
+  "post_fact_features": false,
+  "model": {
+    "type": "sklearn.pipeline.Pipeline",
+    "regressor": "GradientBoostingRegressor",
+    "params": {
+      "n_estimators": 400,
+      "learning_rate": 0.05,
+      "max_depth": 4,
+      "subsample": 0.9,
+      "random_state": 42
+    },
+    "preprocessing": "ColumnTransformer(num=passthrough, cat=OneHotEncoder(handle_unknown='ignore'))"
+  },
+  "targets": {
+    "rate_rub": {
+      "artifact": "model_rate.joblib",
+      "mae_test": 14687.88,
+      "r2_test": 0.963,
+      "mae_baseline_median": 92342.97,
+      "mae_improvement_pct": 84.1,
+      "n_train": 4012,
+      "n_test": 1003,
+      "target_stats": {
+        "median": 140000.0,
+        "mean": 169835.5,
+        "p90": 350000.0
+      },
+      "top_features": [
+        {
+          "name": "distance_km",
+          "importance": 0.6763
+        },
+        {
+          "name": "cargo_weight_tons",
+          "importance": 0.1506
+        },
+        {
+          "name": "risk_zone",
+          "importance": 0.0802
+        },
+        {
+          "name": "short_haul",
+          "importance": 0.0174
+        },
+        {
+          "name": "is_peak_season",
+          "importance": 0.015
+        },
+        {
+          "name": "long_haul",
+          "importance": 0.0136
+        },
+        {
+          "name": "destination_Воронеж",
+          "importance": 0.0131
+        },
+        {
+          "name": "destination_Казань",
+          "importance": 0.0066
+        },
+        {
+          "name": "length_m",
+          "importance": 0.0043
+        },
+        {
+          "name": "month",
+          "importance": 0.0042
+        }
+      ]
+    },
+    "delay_hours": {
+      "artifact": "model_delay.joblib",
+      "mae_test": 7.31,
+      "r2_test": 0.103,
+      "mae_baseline_median": 8.44,
+      "mae_improvement_pct": 13.4,
+      "n_train": 4012,
+      "n_test": 1003,
+      "target_stats": {
+        "median": 6.0,
+        "mean": 9.3,
+        "p90": 22.5
+      },
+      "top_features": [
+        {
+          "name": "width_m",
+          "importance": 0.2267
+        },
+        {
+          "name": "cargo_weight_tons",
+          "importance": 0.1405
+        },
+        {
+          "name": "length_m",
+          "importance": 0.1346
+        },
+        {
+          "name": "width_excess_m",
+          "importance": 0.1309
+        },
+        {
+          "name": "month",
+          "importance": 0.0463
+        },
+        {
+          "name": "is_oversize",
+          "importance": 0.0437
+        },
+        {
+          "name": "height_m",
+          "importance": 0.0427
+        },
+        {
+          "name": "height_excess_m",
+          "importance": 0.0423
+        },
+        {
+          "name": "distance_km",
+          "importance": 0.0402
+        },
+        {
+          "name": "length_excess_m",
+          "importance": 0.0239
+        }
+      ]
+    }
+  }
+}

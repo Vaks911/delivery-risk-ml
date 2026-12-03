@@ -1,0 +1,11 @@
+# Дополнительные зависимости для обучения и экспериментов.
+# Установка: pip install -r requirements.txt -r requirements-dev.txt
+-r requirements.txt
+
+# Легаси-ветка обучения (train.py, CatBoost). Сервису не нужен.
+catboost==1.2.10
+
+# Анализ и визуализация
+matplotlib==3.11.2
+plotly==7.2.0
+graphviz==0.21

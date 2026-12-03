@@ -1,6 +1,10 @@
-pandas
-numpy
-scikit-learn
-joblib
-fastapi
-uvicorn[standard]
+# Runtime-зависимости сервиса (main.py + load_real_data.py).
+# Версии зафиксированы: артефакты *.joblib обучены на этих версиях,
+# рассинхрон scikit-learn при unpickle даёт предупреждения и дрейф метрик.
+pandas==3.1.2
+numpy==2.5.5
+scikit-learn==1.9.1
+joblib==1.6.0
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
