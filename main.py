@@ -1,8 +1,13 @@
 """
 FastAPI-сервис на трёх моделях:
-  POST /predict/rate  — прогноз ставки рейса (₽)
+  POST /predict/rate  — прогноз ставки рейса (₽) + надбавка за категорию негабарита
   POST /predict/delay — прогноз задержки (ч) + вероятность и уровень риска
   POST /predict       — оба прогноза разом
+
+Ставка считается гибридно: базовый прогноз модели умножается на бизнес-надбавку
+за категорию негабарита (RATE_SURCHARGE из load_real_data). Модель ставки видит
+превышения габаритов слабо, поэтому ступень категории применяем явно — рост
+ставки монотонен и объясним.
 """
 from contextlib import asynccontextmanager
 from datetime import datetime
@@ -16,6 +21,7 @@ from pydantic import BaseModel, Field
 from load_real_data import (
     RISK_HIGH_PROBA,
     RISK_MEDIUM_PROBA,
+    RATE_SURCHARGE,
     add_features,
     make_features,
 )
@@ -52,7 +58,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Oversize Logistics API", version="3.0", lifespan=lifespan)
+app = FastAPI(title="Oversize Logistics API", version="3.1", lifespan=lifespan)
 
 
 def booking_features(b: Booking) -> pd.DataFrame:
@@ -86,6 +92,22 @@ def risk_level(probability: float) -> str:
     return "LOW"
 
 
+def rate_payload(X: pd.DataFrame) -> dict:
+    """Гибридная ставка: базовый прогноз модели + бизнес-надбавка за категорию.
+
+    В ответе показываем обе цифры и множитель — потребителю API видно,
+    откуда взялась итоговая сумма."""
+    cat = int(X["oversize_category"].iloc[0])
+    base = float(model_rate.predict(X)[0])
+    rate = round(base * RATE_SURCHARGE[cat], -2)
+    return {
+        "predicted_rate_rub": round(rate, -2),
+        "base_model_rate_rub": round(base, -2),
+        "oversize_category": cat,
+        "surcharge_percent": int(round((RATE_SURCHARGE[cat] - 1) * 100)),
+    }
+
+
 def predict_delay_payload(b: Booking) -> dict:
     """Часы от регрессора + вероятность риска от классификатора.
 
@@ -114,8 +136,7 @@ def health():
 
 @app.post("/predict/rate")
 def predict_rate(b: Booking):
-    rate = float(model_rate.predict(booking_features(b))[0])
-    return {"predicted_rate_rub": round(rate, -2)}
+    return rate_payload(booking_features(b))
 
 
 @app.post("/predict/delay")
@@ -126,6 +147,5 @@ def predict_delay(b: Booking):
 @app.post("/predict")
 def predict_both(b: Booking):
     X = booking_features(b)
-    rate = float(model_rate.predict(X)[0])
-    payload = predict_delay_payload(b)
-    return {"predicted_rate_rub": round(rate, -2), **payload}
+    payload = rate_payload(X)
+    return {**payload, **predict_delay_payload(b)}

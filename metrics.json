@@ -1,209 +1,234 @@
 {
-  "generated_at": "2026-12-03T17:24:03+00:00",
-  "dataset_rows": 5015,
-  "n_features": 20,
-  "post_fact_features": false,
-  "model": {
-    "type": "sklearn.pipeline.Pipeline",
-    "regressor": "GradientBoostingRegressor",
-    "classifier": "GradientBoostingClassifier",
-    "params": {
-      "n_estimators": 400,
-      "learning_rate": 0.05,
-      "max_depth": 4,
-      "subsample": 0.9,
-      "random_state": 42
+  "trained_at": "2026-12-04T12:26:20.477563+00:00",
+  "post_fact": false,
+  "rows": 4030,
+  "n_real": 130,
+  "n_synthetic": 3900,
+  "real_trip_weight": 25.555555555555554,
+  "n_features": 21,
+  "monotonic_features": [
+    "distance_km",
+    "height_excess_m",
+    "height_m",
+    "length_excess_m",
+    "length_m",
+    "oversize_category",
+    "width_excess_m",
+    "width_m"
+  ],
+  "rate_rub": {
+    "artifact": "model_rate.joblib",
+    "mae_test": 23213.65,
+    "r2_test": 0.9279,
+    "baseline_mae": 100341.19,
+    "improvement_vs_median_pct": 76.9,
+    "units": "руб",
+    "target_stats": {
+      "median": 272000.0,
+      "mean": 277918.9,
+      "p90": 433000.0
     },
-    "preprocessing": "ColumnTransformer(num=passthrough, cat=OneHotEncoder(handle_unknown='ignore'))"
-  },
-  "risk_thresholds": {
-    "high_delay_hours": 12.0,
-    "proba_medium": 0.3,
-    "proba_high": 0.6
-  },
-  "targets": {
-    "rate_rub": {
-      "artifact": "model_rate.joblib",
-      "mae_test": 14687.88,
-      "r2_test": 0.963,
-      "mae_baseline_median": 92342.97,
-      "mae_improvement_pct": 84.1,
-      "n_train": 4012,
-      "n_test": 1003,
-      "target_stats": {
-        "median": 140000.0,
-        "mean": 169835.5,
-        "p90": 350000.0
-      },
-      "top_features": [
-        {
-          "name": "distance_km",
-          "importance": 0.6763
-        },
-        {
-          "name": "cargo_weight_tons",
-          "importance": 0.1506
-        },
-        {
-          "name": "risk_zone",
-          "importance": 0.0802
-        },
-        {
-          "name": "short_haul",
-          "importance": 0.0174
-        },
-        {
-          "name": "is_peak_season",
-          "importance": 0.015
-        },
-        {
-          "name": "long_haul",
-          "importance": 0.0136
-        },
-        {
-          "name": "destination_Воронеж",
-          "importance": 0.0131
-        },
-        {
-          "name": "destination_Казань",
-          "importance": 0.0066
-        },
-        {
-          "name": "length_m",
-          "importance": 0.0043
-        },
-        {
-          "name": "month",
-          "importance": 0.0042
-        }
-      ]
-    },
-    "delay_hours": {
-      "artifact": "model_delay.joblib",
-      "mae_test": 7.13,
-      "r2_test": 0.097,
-      "mae_baseline_median": 8.19,
-      "mae_improvement_pct": 12.9,
-      "n_train": 4012,
-      "n_test": 1003,
-      "target_stats": {
-        "median": 6.0,
-        "mean": 9.5,
-        "p90": 22.5
-      },
-      "top_features": [
-        {
-          "name": "width_m",
-          "importance": 0.186
-        },
-        {
-          "name": "width_excess_m",
-          "importance": 0.1813
-        },
-        {
-          "name": "cargo_weight_tons",
-          "importance": 0.1425
-        },
-        {
-          "name": "length_m",
-          "importance": 0.1295
-        },
-        {
-          "name": "month",
-          "importance": 0.0462
-        },
-        {
-          "name": "height_excess_m",
-          "importance": 0.0438
-        },
-        {
-          "name": "height_m",
-          "importance": 0.0417
-        },
-        {
-          "name": "distance_km",
-          "importance": 0.0395
-        },
-        {
-          "name": "is_oversize",
-          "importance": 0.0325
-        },
-        {
-          "name": "length_excess_m",
-          "importance": 0.0261
-        }
-      ]
-    }
-  },
-  "risk_classifier": {
-    "artifact": "model_risk.joblib",
-    "target": "delay_hours > 12.0",
-    "roc_auc": 0.64,
-    "pr_auc": 0.463,
-    "pr_auc_baseline": 0.389,
-    "n_train": 4012,
-    "n_test": 1003,
-    "positive_rate_test": 0.389,
-    "operating_points": [
-      {
-        "threshold": 0.3,
-        "precision": 0.477,
-        "recall": 0.895,
-        "flagged_share": 0.73
-      },
-      {
-        "threshold": 0.5,
-        "precision": 0.468,
-        "recall": 0.451,
-        "flagged_share": 0.375
-      },
-      {
-        "threshold": 0.6,
-        "precision": 0.462,
-        "recall": 0.2,
-        "flagged_share": 0.168
-      }
+    "regressor_class": "HistGradientBoostingRegressor",
+    "monotonic_constraints": [
+      "distance_km",
+      "height_excess_m",
+      "height_m",
+      "length_excess_m",
+      "length_m",
+      "oversize_category",
+      "width_excess_m",
+      "width_m"
     ],
+    "real_holdout": {
+      "n_real": 35,
+      "mae_real": 48072.14,
+      "median_true": 155000.0,
+      "median_pred": 194847.3,
+      "rate_correction": 0.899
+    },
+    "real_full": {
+      "n_real": 130,
+      "mae_real": 19605.55,
+      "median_true": 147500.0,
+      "median_pred": 145461.9,
+      "rate_correction": 0.9863
+    },
     "top_features": [
       {
-        "name": "width_excess_m",
-        "importance": 0.2256
+        "name": "distance_km",
+        "importance": 1.4859
       },
       {
-        "name": "width_m",
-        "importance": 0.1799
+        "name": "oversize_category",
+        "importance": 0.1414
       },
       {
         "name": "cargo_weight_tons",
-        "importance": 0.1467
-      },
-      {
-        "name": "length_m",
-        "importance": 0.1219
-      },
-      {
-        "name": "distance_km",
-        "importance": 0.0466
-      },
-      {
-        "name": "height_excess_m",
-        "importance": 0.0464
+        "importance": 0.0407
       },
       {
         "name": "height_m",
-        "importance": 0.0449
+        "importance": 0.012
+      },
+      {
+        "name": "length_m",
+        "importance": 0.006
+      },
+      {
+        "name": "width_m",
+        "importance": 0.0042
+      },
+      {
+        "name": "cargo_type_спецтехника",
+        "importance": 0.0031
+      },
+      {
+        "name": "destination_Домодедово",
+        "importance": 0.0021
+      },
+      {
+        "name": "is_peak_season",
+        "importance": 0.002
+      },
+      {
+        "name": "risk_zone",
+        "importance": 0.002
+      }
+    ]
+  },
+  "delay_hours": {
+    "artifact": "model_delay.joblib",
+    "mae_test": 3.89,
+    "r2_test": 0.219,
+    "baseline_mae": 4.64,
+    "improvement_vs_median_pct": 16.2,
+    "units": "ч",
+    "target_stats": {
+      "median": 6.4,
+      "mean": 8.2,
+      "p90": 16.3
+    },
+    "regressor_class": "GradientBoostingRegressor",
+    "monotonic_constraints": [],
+    "real_holdout": {
+      "n_real": 35,
+      "mae_real": 8.18,
+      "median_true": 3.1,
+      "median_pred": 5.0,
+      "rate_correction": 1.3051
+    },
+    "real_full": {
+      "n_real": 130,
+      "mae_real": 2.67,
+      "median_true": 3.7,
+      "median_pred": 4.1,
+      "rate_correction": 1.0382
+    },
+    "top_features": [
+      {
+        "name": "weather_Снег",
+        "importance": 0.137
+      },
+      {
+        "name": "cargo_weight_tons",
+        "importance": 0.1347
+      },
+      {
+        "name": "distance_km",
+        "importance": 0.1144
+      },
+      {
+        "name": "risk_zone",
+        "importance": 0.1047
+      },
+      {
+        "name": "height_excess_m",
+        "importance": 0.0859
+      },
+      {
+        "name": "height_m",
+        "importance": 0.0678
+      },
+      {
+        "name": "length_m",
+        "importance": 0.0535
+      },
+      {
+        "name": "destination_Тамбов",
+        "importance": 0.0464
+      },
+      {
+        "name": "oversize_category",
+        "importance": 0.0429
+      },
+      {
+        "name": "width_m",
+        "importance": 0.0296
+      }
+    ]
+  },
+  "risk": {
+    "artifact": "model_risk.joblib",
+    "auc_roc": 0.7586,
+    "average_precision": 0.3788,
+    "positive_rate": 0.1993,
+    "operating_points": {
+      "proba>=0.30": {
+        "accuracy": 0.73,
+        "precision": 0.364,
+        "recall": 0.472
+      },
+      "proba>=0.50": {
+        "accuracy": 0.782,
+        "precision": 0.326,
+        "recall": 0.087
+      },
+      "proba>=0.60": {
+        "accuracy": 0.799,
+        "precision": 0.471,
+        "recall": 0.05
+      }
+    },
+    "top_features": [
+      {
+        "name": "cargo_weight_tons",
+        "importance": 0.1691
+      },
+      {
+        "name": "distance_km",
+        "importance": 0.1522
+      },
+      {
+        "name": "weather_Снег",
+        "importance": 0.1264
+      },
+      {
+        "name": "risk_zone",
+        "importance": 0.1235
+      },
+      {
+        "name": "height_excess_m",
+        "importance": 0.0638
+      },
+      {
+        "name": "height_m",
+        "importance": 0.0467
+      },
+      {
+        "name": "oversize_category",
+        "importance": 0.0456
+      },
+      {
+        "name": "length_m",
+        "importance": 0.0412
       },
       {
         "name": "month",
-        "importance": 0.0425
+        "importance": 0.0399
       },
       {
-        "name": "length_excess_m",
-        "importance": 0.0255
-      },
-      {
-        "name": "cargo_type_ж/б изделия",
-        "importance": 0.0073
+        "name": "width_excess_m",
+        "importance": 0.031
       }
     ]
   }
