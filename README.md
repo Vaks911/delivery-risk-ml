@@ -1,15 +1,17 @@
 # 🚛 Oversize Logistics ML — прогноз ставки рейса и риска задержки
 
-ML-сервис для логистики негабаритных грузов: по параметрам заказа, известным **в момент бронирования**, предсказывает стоимость рейса, ожидаемую задержку и риск серьёзного срыва сроков. Три модели на одном фиче-инжиниринге, артефакты — самодостаточные `sklearn.Pipeline`, веб-калькулятор на Streamlit и API на FastAPI, упаковано в Docker.
+ML-сервис для логистики негабаритных грузов: по параметрам заказа, известным **в момент бронирования**, предсказывает стоимость рейса, ожидаемую задержку и риск серьёзного срыва сроков. Три модели на одном фиче-инжиниринге, артефакты — самодостаточные `sklearn.Pipeline`, веб-калькулятор на Gradio и API на FastAPI, упаковано в Docker.
 
 ![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9.1-F7931E?logo=scikitlearn&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-ready-009688?logo=fastapi&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-UI-FF4B4B?logo=streamlit&logoColor=white)
+![Gradio](https://img.shields.io/badge/Gradio-UI-FF7C00?logo=gradio&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 ![Models](https://img.shields.io/badge/models-3-informational)
 ![Dataset](https://img.shields.io/badge/dataset-4%20030%20trips-informational)
 [![CI](https://github.com/Vaks911/delivery-risk-ml/actions/workflows/ci.yml/badge.svg)](https://github.com/Vaks911/delivery-risk-ml/actions/workflows/ci.yml)
+
+**Живое приложение:** https://delivery-risk-ml-d5c687.apps.dada-tuda.ru
 
 ---
 
@@ -26,6 +28,7 @@ ML-сервис для логистики негабаритных грузов:
 - [Модели и метрики](#модели-и-метрики)
 - [Контрольная точка](#контрольная-точка)
 - [API](#api)
+- [Деплой](#деплой)
 - [Быстрый старт](#быстрый-старт)
 - [Структура проекта](#структура-проекта)
 - [Ограничения и честные допущения](#ограничения-и-честные-допущения)
@@ -170,7 +173,7 @@ load_real_data.py ── load_raw() ── add_features() ── make_features()
         │                        (единый источник фич
         │                         и порогов риска)
         ▼                                     ▼
-train_real.py                        main.py (FastAPI) / app.py (Streamlit)
+train_real.py                        main.py (FastAPI) / app.py (Gradio)
    ├── model_rate.joblib   ─────────►  POST /predict/rate
    ├── model_delay.joblib  ─────────►  POST /predict/delay
    ├── model_risk.joblib   ─────────►  risk_probability + risk_level
@@ -251,6 +254,8 @@ python train_real.py --post-fact   # только для разбора инци
 
 Отклонение +5.7% — в допуске ±15%. Риск LOW согласован с задержкой (7.1 < 12) и с фактом рейса (фактическая задержка 4.8 ч — ниже порога, LOW валиден в hindsight).
 
+> **Примечание о расхождении с живым UI.** Тот же кейс в веб-калькуляторе даёт 294 300 ₽ / 6.6 ч / 23% LOW — числа близкие, но не идентичные контрольной точке. Вероятные причины: комбинация полей в форме (погода, риск-зона) может отличаться от набора в `check_case.py`; расхождение стоит прогнать через одинаковый вход и устранить, чтобы контрольная точка гарантированно воспроизводила прод.
+
 ---
 
 ## API
@@ -270,6 +275,41 @@ docker-compose up --build
 
 ---
 
+## Деплой
+
+Приложение задеплоено на DADA и доступно по адресу
+`https://delivery-risk-ml-d5c687.apps.dada-tuda.ru`.
+
+Конфигурация:
+
+| Параметр | Значение |
+|---|---|
+| Команда запуска | `python app.py` |
+| Переменная окружения | `PORT=8501` (область runtime) |
+| Порт приложения | 8501 |
+
+`app.py` — это **Gradio**, а не Streamlit: он запускается обычным
+`python app.py`, а порт берёт из переменной окружения `PORT`
+(`os.environ.get("PORT", 7860)`), чтобы совпадать с портом приложения в DADA.
+
+### Нюансы сборки образа
+
+В Dockerfile в COPY должны попадать **все** файлы, читаемые в рантайме:
+
+```dockerfile
+COPY load_real_data.py main.py app.py ./
+COPY model_rate.joblib model_delay.joblib model_risk.joblib ./
+COPY real_logistics_data.csv ./
+```
+
+Три грабли, на которые мы наступили — чтобы следующий деплой их обошёл:
+
+- `app.py` — Gradio: команда `streamlit run ...` исполняет скрипт, который падает на `demo.launch()`; рабочая точка входа — `python app.py`.
+- без `COPY app.py ./` контейнер стартует и умирает с `File does not exist: app.py`.
+- без `COPY real_logistics_data.csv ./` запуск проходит, но кнопка «Рассчитать» падает с `FileNotFoundError` из `load_real_data.py` — данные нужны в рантайме (медианы, справочники).
+
+---
+
 ## Быстрый старт
 
 ```bash
@@ -286,8 +326,9 @@ python augment_data.py --force # регенерация синтетики из 
 python train_real.py           # обучение трёх моделей, metrics.json
 python check_case.py           # контрольная точка
 
-# Веб-калькулятор
-streamlit run app.py
+# Веб-калькулятор (Gradio)
+python app.py
+# Порт берётся из переменной PORT (по умолчанию 7860): http://localhost:7860
 
 # Или API в Docker
 docker-compose up --build
@@ -305,7 +346,7 @@ delivery-risk-ml/
 ├── check_case.py                # контрольная точка (кейс из реального рейса)
 ├── smoke_test.py                # сквозной смоук-тест
 ├── analyze_risk.py              # анализ распределения риска
-├── app.py                       # Streamlit-калькулятор
+├── app.py                       # Gradio-калькулятор (точка входа прода)
 ├── main.py                      # FastAPI-сервис
 ├── Dockerfile / docker-compose.yml
 ├── requirements.txt
@@ -334,4 +375,5 @@ delivery-risk-ml/
 
 ## Стек
 
-Python 3.14 · pandas · NumPy · scikit-learn (GradientBoosting, monotonic_cst) · joblib · Streamlit · FastAPI · Docker / docker-compose · GitHub Actions (CI)
+Python 3.14 · pandas · NumPy · scikit-learn (GradientBoosting, monotonic_cst) · joblib · Gradio · FastAPI · Docker / docker-compose · GitHub Actions (CI) · DADA (deploy)
+
