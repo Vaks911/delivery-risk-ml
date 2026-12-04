@@ -18,6 +18,12 @@ COPY model_rate.joblib model_delay.joblib model_risk.joblib ./
 # Код сервиса. load_real_data.py обязателен: main.py импортирует из него
 # фиче-инжиниринг (защита от train/serve skew), без него контейнер не стартует.
 COPY load_real_data.py main.py app.py ./
+# Артефакты обучения (создаются train_real.py)
+COPY model_rate.joblib model_delay.joblib model_risk.joblib ./
+
+# Данные: load_real_data.py читает CSV при расчёте предсказания
+COPY real_logistics_data.csv ./
+
 
 
 # Не работаем от root
