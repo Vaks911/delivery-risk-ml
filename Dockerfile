@@ -15,6 +15,10 @@ COPY load_real_data.py main.py ./
 
 # Артефакты обучения (создаются train_real.py)
 COPY model_rate.joblib model_delay.joblib model_risk.joblib ./
+# Код сервиса. load_real_data.py обязателен: main.py импортирует из него
+# фиче-инжиниринг (защита от train/serve skew), без него контейнер не стартует.
+COPY load_real_data.py main.py app.py ./
+
 
 # Не работаем от root
 RUN useradd --create-home --uid 1000 appuser
